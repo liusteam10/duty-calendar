@@ -4,6 +4,10 @@ host, api.xifanacg.com, proxy
 host, api2.xifandm.net, proxy
 # Verified API fallback: direct (Hong Kong origin)
 host, supa.xifanacg.com, direct
+# Video playback hosts: direct (exact rules survive broad rules)
+host, apn.moedot.net, direct
+host, hydownload.pan.wo.cn, direct
+host, play.xfvod.pro, direct
 # Poster/still CDNs and playback domains: direct
 host-suffix, xfvod.pro, direct
 host-suffix, moedot.net, direct
