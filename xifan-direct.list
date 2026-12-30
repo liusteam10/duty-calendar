@@ -1,3 +1,10 @@
+# Xifan / Quantumult X remote filter
+# API primary endpoints: proxy (remote DNS, avoids poisoned local answers)
+host, api.xifanacg.com, proxy
+host, api2.xifandm.net, proxy
+# Verified API fallback: direct (Hong Kong origin)
+host, supa.xifanacg.com, direct
+# Poster/still CDNs and playback domains: direct
 host-suffix, xfvod.pro, direct
 host-suffix, moedot.net, direct
 host-suffix, galentwww.cn, direct
