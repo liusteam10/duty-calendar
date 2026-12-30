@@ -1,7 +1,7 @@
 # Xifan / Quantumult X remote filter
-# API primary endpoints: proxy (remote DNS, avoids poisoned local answers)
-host, api.xifanacg.com, proxy
-host, api2.xifandm.net, proxy
+# API primary endpoints: auto-select group (remote DNS, avoids poisoned local answers)
+host, api.xifanacg.com, 自动选择
+host, api2.xifandm.net, 自动选择
 # Verified API fallback: direct (Hong Kong origin)
 host, supa.xifanacg.com, direct
 # Video playback hosts: direct (exact rules survive broad rules)
