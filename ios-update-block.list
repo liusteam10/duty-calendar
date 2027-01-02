@@ -1,0 +1,5 @@
+host, gdmf.apple.com, reject
+host, mesu.apple.com, reject
+host, swscan.apple.com, reject
+host, swdist.apple.com, reject
+host, appldnld.apple.com, reject
