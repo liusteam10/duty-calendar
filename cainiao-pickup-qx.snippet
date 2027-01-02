@@ -1,0 +1,4 @@
+; 菜鸟取件码 QX 重写：捕获淘宝 H5 登录态（只存本机）
+hostname = h5api.m.taobao.com, h5.m.taobao.com, main.m.taobao.com, my.m.taobao.com
+
+^https:\/\/(h5api\.m\.taobao\.com\/h5\/|(h5|main|my)\.m\.taobao\.com\/) url script-request-header https://raw.githubusercontent.com/liusteam10/duty-calendar/main/cainiao-pickup-qx.js
