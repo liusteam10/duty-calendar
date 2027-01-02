@@ -1,0 +1,16 @@
+{
+ "name": "蕾姆修复源",
+ "description": "jinsb 插件修复版",
+ "packages": [
+  {
+   "id": "com.xandergreer.camremap",
+   "name": "相机键重映射（修复版）",
+   "version": "1.1-fix1",
+   "author": "xandergreer · 007over汉化",
+   "description": "按下相机控制键执行自选动作而非打开相机。修复中文版选项与脚本不一致导致截屏等动作无效的问题。选「截图」后按下相机键截屏。不要与相机键菜单等同类插件同时启用。",
+   "section": "手势",
+   "file": "packages/com.xandergreer.camremap-fixed.json",
+   "sha256": "863bbbe4aa30068bef40243d0b5f985ec62e9db6fc92c505f34f7f2559066b04"
+  }
+ ]
+}

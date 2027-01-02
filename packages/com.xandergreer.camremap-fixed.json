@@ -1,0 +1,44 @@
+{
+ "id": "com.xandergreer.camremap",
+ "name": "相机键重映射（修复版）",
+ "version": "1.1-fix1",
+ "author": "xandergreer · 007over汉化",
+ "description": "按下相机控制键执行自选动作而非打开相机。修复中文版选项与脚本不一致导致截屏等动作无效的问题。选「截图」后按下相机键截屏。不要与相机键菜单等同类插件同时启用。",
+ "section": "Cử chỉ",
+ "prefs": [
+  {
+   "key": "note1",
+   "kind": "note",
+   "title": "改完设置后重新注入一次。选「截图」按下相机键即截屏，不再打开相机。"
+  },
+  {
+   "key": "action",
+   "title": "按下相机键时",
+   "kind": "choice",
+   "options": [
+    "打开相机（默认）",
+    "启动应用",
+    "运行快捷指令",
+    "手电筒",
+    "截图",
+    "锁定",
+    "静音铃声",
+    "无"
+   ],
+   "default": "截图"
+  },
+  {
+   "key": "appid",
+   "title": "要启动的应用 Bundle ID（选「启动应用」时填）",
+   "kind": "text",
+   "default": "com.apple.mobilenotes"
+  },
+  {
+   "key": "shortcut",
+   "title": "快捷指令名称（选「运行快捷指令」时填）",
+   "kind": "text",
+   "default": ""
+  }
+ ],
+ "script": "// Camera Remap — a press of the Camera Control button (iPhone 16 / 17) does what you choose\n// instead of opening the Camera.\n//\n// On iPhone 16/17 the Camera Control button is -[SBCaptureHardwareButton]. Its gesture recognizer\n// calls _captureButtonGestureRecognizerAction: with a state: 1 = pressed down, 3 = released (a\n// click), 4 = cancelled. SpringBoard launches the Camera on release. We hook that method: when the\n// button is mapped to something else we swallow the down and, on release, run the chosen action and\n// skip the original, so the Camera never opens.\n//\n// Older camera-button devices use -[SBCameraHardwareButton _launchCameraIfReady]; we hook that too\n// as a fallback. Both hooks are skipped cleanly (no crash) if the class/method is absent.\n\nvar CAPTURE = \"SBCaptureHardwareButton\";   // iPhone 16 / 17 Camera Control\nvar CAMERA  = \"SBCameraHardwareButton\";    // older camera-button path (fallback)\nvar on = true;\n\nfunction action() { return String(pref(\"action\") || \"打开相机（默认）\"); }\nfunction active() { return on && action() !== \"打开相机（默认）\"; }\n\n// Perform the chosen action. All plain SpringBoard message sends (same set as RealActionButton),\n// wrapped so a bad app id / shortcut name can never take SpringBoard down.\nfunction fire() {\n  var app = cls(\"UIApplication\").sharedApplication();\n  var a = action();\n  try {\n    if (a === \"启动应用\") {\n      var id = String(pref(\"appid\") || \"\").trim();\n      if (id.length) app.launchApplicationWithIdentifier_suspended_(id, false);\n    } else if (a === \"运行快捷指令\") {\n      var name = String(pref(\"shortcut\") || \"\").trim();\n      if (name.length) {\n        var url = cls(\"NSURL\").URLWithString_(\"shortcuts://run-shortcut?name=\" + encodeURIComponent(name));\n        if (url) app.openURL_options_completionHandler_(url, {}, null);\n      }\n    } else if (a === \"手电筒\") {\n      var fc = cls(\"SBUIFlashlightController\").sharedInstance();\n      if (fc) fc.setLevel_(fc.level() ? 0 : 4);\n    } else if (a === \"截图\") {\n      app.takeScreenshot();\n    } else if (a === \"锁定\") {\n      app._simulateLockButtonPress();\n    } else if (a === \"静音铃声\") {\n      var r = app.ringerControl();\n      if (r) r.setRingerMuted_withFeedback_reason_clientType_(!r._accessibilityIsRingerMuted(), true, \"CameraRemap\", 0);\n    }\n    // \"无\" -> swallow the press.  \"打开相机（默认）\" never reaches fire().\n  } catch (e) { log(\"[CameraRemap] action error:\", String(e)); }\n}\n\n// Primary: the Camera Control button on iPhone 16/17.\nhook(CAPTURE, \"_captureButtonGestureRecognizerAction:\", function (self, orig, recognizer) {\n  if (!active()) return orig(recognizer);\n  var st;\n  try { st = recognizer.state(); } catch (e) { return orig(recognizer); }\n  if (st === 1) return;            // swallow button-down (no viewfinder / prepare)\n  if (st === 3) { fire(); return; } // released: our action, and the Camera never launches\n  return orig(recognizer);         // cancelled (4) etc.: let SpringBoard clean up\n});\n\n// Fallback: older devices whose camera button funnels through _launchCameraIfReady.\nhook(CAMERA, \"_launchCameraIfReady\", function (self, orig) {\n  if (!active()) return orig();\n  fire();\n  // no orig() -> the Camera does not open\n});\n\nonSwitch(function (state) { on = state; });\n\n// One-time diagnostic, so we can see which button class is present on this device.\n(function () {\n  log(\"[CameraRemap] loaded — capture:\" + (cls(CAPTURE) ? \"yes\" : \"no\") +\n      \" camera:\" + (cls(CAMERA) ? \"yes\" : \"no\") +\n      \" | action=\" + action() + \" | \" + device.model + \" \" + device.system);\n})();\n"
+}
